@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Contact Us – Care Connect AI{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <span class="hero-pill mb-2"><i class="bi bi-envelope-heart"></i> Get in Touch</span>
+                <h2 class="fw-bold mb-3">Contact Care Connect AI</h2>
+                <p class="text-muted mb-4">Have questions about appointments, platform support, or partnerships? Send us a message and our team will respond promptly.</p>
+
+                <div class="cc-card p-4 d-grid gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="feature-icon icon-blue" style="width:44px;height:44px;font-size:1.1rem;"><i class="bi bi-geo-alt-fill"></i></div>
+                        <div>
+                            <div class="fw-semibold">Care Connect Health Hub</div>
+                            <div class="small text-muted">120 Wellness Boulevard, Suite 400</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="feature-icon icon-green" style="width:44px;height:44px;font-size:1.1rem;"><i class="bi bi-telephone-fill"></i></div>
+                        <div>
+                            <div class="fw-semibold">Patient Support Line</div>
+                            <div class="small text-muted">+1 (800) 555-CARE (Mon–Sat, 8 AM – 8 PM)</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="feature-icon icon-blue" style="width:44px;height:44px;font-size:1.1rem;"><i class="bi bi-envelope-fill"></i></div>
+                        <div>
+                            <div class="fw-semibold">Email Support</div>
+                            <div class="small text-muted">support@careconnectai.org</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="cc-card p-4 p-md-5">
+                    <h4 class="fw-bold mb-3">Send Us a Message</h4>
+                    <form method="POST" class="needs-validation" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="contactName" class="form-label fw-semibold">Your Name *</label>
+                                <input type="text" id="contactName" name="name" class="form-control" minlength="2" required>
+                                <div class="invalid-feedback">Please enter your name.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="contactEmail" class="form-label fw-semibold">Email Address *</label>
+                                <input type="email" id="contactEmail" name="email" class="form-control" required>
+                                <div class="invalid-feedback">Please enter a valid email.</div>
+                            </div>
+                            <div class="col-12">
+                                <label for="contactSubject" class="form-label fw-semibold">Subject</label>
+                                <input type="text" id="contactSubject" name="subject" class="form-control" placeholder="e.g., Appointment inquiry, Feedback">
+                            </div>
+                            <div class="col-12">
+                                <label for="contactMessage" class="form-label fw-semibold">Message *</label>
+                                <textarea id="contactMessage" name="message" class="form-control" rows="4" minlength="5" required></textarea>
+                                <div class="invalid-feedback">Please enter your message.</div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-cc-primary btn-lg mt-4 px-5">
+                            <i class="bi bi-send me-2"></i>Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

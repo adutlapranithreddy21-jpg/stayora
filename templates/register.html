@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}Patient Registration – Care Connect AI{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-11">
+                <div class="auth-wrapper row g-0 fade-in-up">
+                    <!-- Left Navy Branding & Security Panel -->
+                    <div class="col-lg-4 auth-brand-panel d-flex flex-column justify-content-between">
+                        <div>
+                            <span class="badge rounded-pill px-3 py-2 mb-4" style="background: rgba(34, 211, 238, 0.16); color: #67e8f9;">
+                                <i class="bi bi-hospital-fill me-1"></i>Patient Onboarding
+                            </span>
+                            <h3 class="fw-bold mb-3">Complete Patient Registration</h3>
+                            <p class="small opacity-75 mb-4">
+                                Register once to receive your unique Care Connect AI Patient ID, book specialists, and keep your emergency and medical details safely accessible.
+                            </p>
+
+                            <div class="p-3 rounded-4 mb-4" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(34, 211, 238, 0.28);">
+                                <div class="small text-info fw-semibold mb-1">
+                                    <i class="bi bi-upc-scan me-1"></i>Auto-Generated Patient ID
+                                </div>
+                                <div class="fw-bold font-monospace fs-5 text-white">CC-XXXX-XXXXX</div>
+                                <div class="small opacity-75 mt-1">Assigned automatically upon registration</div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-3 small">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-shield-lock-fill text-info"></i>
+                                <span>Encrypted password &amp; private medical records</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-clipboard2-pulse-fill text-info"></i>
+                                <span>Instant access to AI Triage &amp; Doctors</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-person-check-fill text-info"></i>
+                                <span>Editable anytime from your Patient Dashboard</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Registration Form -->
+                    <div class="col-lg-8 p-4 p-md-5 bg-white">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                            <div>
+                                <h3 class="fw-bold mb-1">Patient Registration Form</h3>
+                                <p class="text-muted small mb-0">Fields marked with * are required.</p>
+                            </div>
+                            <span class="badge bg-info-subtle text-primary px-3 py-2 rounded-pill">
+                                <i class="bi bi-person-badge me-1"></i>Patient ID: Auto-Generated
+                            </span>
+                        </div>
+
+                        <form method="POST" action="{{ url_for('register') }}" class="needs-validation" novalidate>
+                            <!-- Section 1: Personal Details -->
+                            <h6 class="fw-bold text-primary mb-3"><i class="bi bi-person-fill me-2"></i>Personal Information</h6>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="first_name" class="form-label fw-semibold small">First Name *</label>
+                                    <input type="text" class="form-control" id="first_name" name="first_name" value="{{ form_data.get('first_name', '') if form_data else '' }}" placeholder="e.g., Aarav" required>
+                                    <div class="invalid-feedback">Please enter your first name.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="last_name" class="form-label fw-semibold small">Last Name *</label>
+                                    <input type="text" class="form-control" id="last_name" name="last_name" value="{{ form_data.get('last_name', '') if form_data else '' }}" placeholder="e.g., Mehta" required>
+                                    <div class="invalid-feedback">Please enter your last name.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="date_of_birth" class="form-label fw-semibold small">Date of Birth *</label>
+                                    <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" value="{{ form_data.get('date_of_birth', '') if form_data else '' }}" required>
+                                    <div class="invalid-feedback">Please select your date of birth.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="gender" class="form-label fw-semibold small">Gender *</label>
+                                    {% set g = form_data.get('gender', '') if form_data else '' %}
+                                    <select class="form-select" id="gender" name="gender" required>
+                                        <option value="">Select gender...</option>
+                                        <option value="Female" {% if g == 'Female' %}selected{% endif %}>Female</option>
+                                        <option value="Male" {% if g == 'Male' %}selected{% endif %}>Male</option>
+                                        <option value="Non-binary" {% if g == 'Non-binary' %}selected{% endif %}>Non-binary</option>
+                                        <option value="Prefer not to say" {% if g == 'Prefer not to say' %}selected{% endif %}>Prefer not to say</option>
+                                    </select>
+                                    <div class="invalid-feedback">Please select your gender.</div>
+                                </div>
+                            </div>
+
+                            <!-- Section 2: Contact & Address -->
+                            <h6 class="fw-bold text-primary mb-3"><i class="bi bi-geo-alt-fill me-2"></i>Contact &amp; Address</h6>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="phone" class="form-label fw-semibold small">Mobile Number *</label>
+                                    <input type="tel" class="form-control" id="phone" name="phone" value="{{ form_data.get('phone', '') if form_data else '' }}" placeholder="+1 555 010 9999" required>
+                                    <div class="invalid-feedback">Please enter a valid mobile number.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="email" class="form-label fw-semibold small">Email Address *</label>
+                                    <input type="email" class="form-control" id="email" name="email" value="{{ form_data.get('email', '') if form_data else '' }}" placeholder="patient@example.com" required>
+                                    <div class="invalid-feedback">Please provide a valid email address.</div>
+                                </div>
+                                <div class="col-12">
+                                    <label for="address" class="form-label fw-semibold small">Full Address *</label>
+                                    <input type="text" class="form-control" id="address" name="address" value="{{ form_data.get('address', '') if form_data else '' }}" minlength="5" placeholder="Street address, City, State, Postal Code" required>
+                                    <div class="invalid-feedback">Please enter your full address.</div>
+                                </div>
+                            </div>
+
+                            <!-- Section 3: Medical Profile -->
+                            <h6 class="fw-bold text-info mb-3"><i class="bi bi-heart-pulse-fill me-2"></i>Medical &amp; Emergency Profile</h6>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-4">
+                                    <label for="blood_group" class="form-label fw-semibold small">Blood Group *</label>
+                                    {% set bg = form_data.get('blood_group', '') if form_data else '' %}
+                                    <select class="form-select" id="blood_group" name="blood_group" required>
+                                        <option value="">Select...</option>
+                                        {% for group in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+                                            <option value="{{ group }}" {% if bg == group %}selected{% endif %}>{{ group }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="invalid-feedback">Please select your blood group.</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="emergency_contact_name" class="form-label fw-semibold small">Emergency Contact Name</label>
+                                    <input type="text" class="form-control" id="emergency_contact_name" name="emergency_contact_name" value="{{ form_data.get('emergency_contact_name', '') if form_data else '' }}" placeholder="e.g., Priya Mehta">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="emergency_contact_phone" class="form-label fw-semibold small">Emergency Contact Number *</label>
+                                    <input type="tel" class="form-control" id="emergency_contact_phone" name="emergency_contact_phone" value="{{ form_data.get('emergency_contact_phone', '') if form_data else '' }}" placeholder="+1 555 019 8888" required>
+                                    <div class="invalid-feedback">Emergency contact number is required.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="medical_history" class="form-label fw-semibold small">Medical History</label>
+                                    <textarea class="form-control" id="medical_history" name="medical_history" rows="2" placeholder="e.g., Asthma, Hypertension, or None">{{ form_data.get('medical_history', '') if form_data else '' }}</textarea>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="allergies" class="form-label fw-semibold small">Allergies</label>
+                                    <textarea class="form-control" id="allergies" name="allergies" rows="2" placeholder="e.g., Penicillin, Peanuts, or None">{{ form_data.get('allergies', '') if form_data else '' }}</textarea>
+                                </div>
+                            </div>
+
+                            <!-- Section 4: Account Security -->
+                            <h6 class="fw-bold text-primary mb-3"><i class="bi bi-shield-lock-fill me-2"></i>Account Security</h6>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="password" class="form-label fw-semibold small">Password *</label>
+                                    <input type="password" class="form-control" id="password" name="password" minlength="6" placeholder="Min. 6 characters" required>
+                                    <div class="invalid-feedback">Minimum 6 characters required.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="confirm_password" class="form-label fw-semibold small">Confirm Password *</label>
+                                    <input type="password" class="form-control" id="confirm_password" name="confirm_password" minlength="6" placeholder="Re-enter password" required>
+                                    <div class="invalid-feedback">Please confirm your password.</div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-cc-cyan btn-lg w-100 mb-3">
+                                <i class="bi bi-person-plus-fill me-2"></i>Complete Patient Registration
+                            </button>
+                        </form>
+
+                        <div class="text-center small text-muted">
+                            Already registered?
+                            <a href="{{ url_for('login') }}" class="fw-bold text-primary text-decoration-none">Sign In Here</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Appointment Booking – Care Connect AI{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="cc-card p-4 p-md-5">
+                    <span class="hero-pill mb-2"><i class="bi bi-calendar2-plus"></i> Easy Scheduling</span>
+                    <h3 class="fw-bold mb-3">Book a Doctor Appointment</h3>
+
+                    {% if not current_user %}
+                        <div class="alert alert-info border-0 rounded-3">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Please <a href="{{ url_for('login', next=url_for('appointments')) }}" class="fw-bold">log in</a> or <a href="{{ url_for('register') }}" class="fw-bold">register</a> to confirm an appointment.
+                        </div>
+                    {% endif %}
+
+                    <form method="POST" class="needs-validation" novalidate>
+                        <div class="mb-3">
+                            <label for="doctorSelect" class="form-label fw-semibold">Select Doctor *</label>
+                            <select id="doctorSelect" name="doctor_id" class="form-select" required>
+                                <option value="">Choose a specialist...</option>
+                                {% for doc in doctors %}
+                                    <option value="{{ doc.id }}"
+                                            data-slots="{{ doc.available_slots }}"
+                                            {% if preselected_doctor_id == doc.id %}selected{% endif %}>
+                                        {{ doc.name }} – {{ doc.specialty }} (${{ "%.0f"|format(doc.consultation_fee) }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <div class="invalid-feedback">Please select a doctor.</div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="appointmentDate" class="form-label fw-semibold">Preferred Date *</label>
+                                <input type="date" id="appointmentDate" name="appointment_date" class="form-control" min="{{ min_date }}" value="{{ min_date }}" required>
+                                <div class="invalid-feedback">Please choose a valid future date.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="appointmentTime" class="form-label fw-semibold">Available Time Slot *</label>
+                                <select id="appointmentTime" name="appointment_time" class="form-select" required>
+                                    <option value="09:00 AM">09:00 AM</option>
+                                    <option value="10:30 AM">10:30 AM</option>
+                                    <option value="12:00 PM">12:00 PM</option>
+                                    <option value="03:00 PM">03:00 PM</option>
+                                    <option value="05:00 PM">05:00 PM</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="reason" class="form-label fw-semibold">Reason for Visit *</label>
+                            <textarea id="reason" name="reason" class="form-control" rows="3" minlength="3" placeholder="Briefly describe your symptoms or checkup goal" required></textarea>
+                            <div class="invalid-feedback">Please provide a reason for your appointment.</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-cc-green btn-lg w-100">
+                            <i class="bi bi-check2-circle me-2"></i>Confirm Appointment
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="cc-card p-4 h-100">
+                    <h4 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Your Scheduled Appointments</h4>
+                    {% if not current_user %}
+                        <p class="text-muted">Log in to view and manage your upcoming or past appointments.</p>
+                    {% elif user_appointments %}
+                        <div class="d-grid gap-3">
+                            {% for appt in user_appointments %}
+                                <div class="p-3 bg-light rounded-3 border">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="fw-bold mb-0">{{ appt.doctor_name }}</h6>
+                                            <small class="text-primary">{{ appt.specialty }} &bull; {{ appt.hospital }}</small>
+                                        </div>
+                                        <span class="badge {% if appt.status == 'Confirmed' %}bg-success{% else %}bg-secondary{% endif %}">
+                                            {{ appt.status }}
+                                        </span>
+                                    </div>
+                                    <div class="small text-muted mt-2">
+                                        <i class="bi bi-calendar3 me-1"></i>{{ appt.appointment_date }} at {{ appt.appointment_time }}
+                                    </div>
+                                    <div class="small mt-1"><strong>Reason:</strong> {{ appt.reason }}</div>
+                                    {% if appt.status == 'Confirmed' %}
+                                        <form method="POST" action="{{ url_for('cancel_appointment', appointment_id=appt.id) }}" class="mt-2">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Cancel Appointment</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">You have no appointments booked yet. Use the form on the left to schedule your first visit.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

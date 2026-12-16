@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – Care Connect AI{% endblock %}
+
+{% block content %}
+<section class="py-4 py-md-5">
+    <div class="container">
+        <div class="cc-navy-card p-4 p-md-5 mb-4 fade-in-up">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <span class="badge rounded-pill px-3 py-1 mb-2" style="background: rgba(20, 184, 166, 0.2); color: #5eead4;">
+                        <i class="bi bi-shield-lock-fill me-1"></i>Platform Operations
+                    </span>
+                    <h2 class="fw-bold mb-1">Admin Control Dashboard</h2>
+                    <p class="small opacity-75 mb-0">Real-time overview of registered patients, specialists, appointments, and support inquiries.</p>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <svg class="ecg-line-svg d-none d-md-block" viewBox="0 0 160 36" aria-hidden="true">
+                        <path class="ecg-path" d="M0,18 L30,18 L40,6 L50,30 L60,12 L70,18 L105,18 L115,4 L125,32 L135,14 L145,18 L160,18"/>
+                    </svg>
+                    <a href="{{ url_for('index') }}" class="btn btn-cc-cyan rounded-pill px-4">
+                        <i class="bi bi-house-door-fill me-1"></i>Main Site
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-lg-3">
+                <div class="stat-card d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="small text-muted fw-semibold">Registered Patients</div>
+                        <div class="fs-2 fw-bold text-dark">{{ total_patients }}</div>
+                    </div>
+                    <div class="feature-icon icon-blue"><i class="bi bi-people-fill"></i></div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="stat-card stat-cyan d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="small text-muted fw-semibold">Medical Specialists</div>
+                        <div class="fs-2 fw-bold text-info">{{ total_doctors }}</div>
+                    </div>
+                    <div class="feature-icon icon-cyan"><i class="bi bi-hospital-fill"></i></div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="stat-card stat-navy d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="small text-muted fw-semibold">Total Appointments</div>
+                        <div class="fs-2 fw-bold text-dark">{{ total_appointments }}</div>
+                    </div>
+                    <div class="feature-icon icon-navy"><i class="bi bi-calendar2-check"></i></div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="stat-card stat-cyan d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="small text-muted fw-semibold">AI Symptom Checks</div>
+                        <div class="fs-2 fw-bold text-info">{{ total_symptom_checks }}</div>
+                    </div>
+                    <div class="feature-icon icon-cyan"><i class="bi bi-cpu-fill"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="cc-card p-4 h-100">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-journal-medical text-primary me-2"></i>Recent Appointments Activity</h5>
+                    {% if recent_appointments %}
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Specialist</th>
+                                    <th>Schedule</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appt in recent_appointments %}
+                                <tr>
+                                    <td class="font-monospace small">#{{ appt.id }}</td>
+                                    <td>
+                                        <div class="fw-semibold">{{ appt.doctor_name }}</div>
+                                        <small class="text-muted">{{ appt.specialty }}</small>
+                                    </td>
+                                    <td class="small">{{ appt.appointment_date }} &bull; {{ appt.appointment_time }}</td>
+                                    <td>
+                                        <span class="badge {% if appt.status == 'Confirmed' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                                            {{ appt.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">No appointments recorded yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="cc-card p-4 h-100">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-envelope-paper text-info me-2"></i>Recent Support Messages</h5>
+                    {% if recent_messages %}
+                    <div class="d-grid gap-3">
+                        {% for msg in recent_messages %}
+                        <div class="p-3 bg-white bg-opacity-75 rounded-4 border">
+                            <div class="d-flex justify-content-between">
+                                <strong class="small">{{ msg.name }}</strong>
+                                <small class="text-muted">{{ msg.created_at }}</small>
+                            </div>
+                            <div class="small text-primary">{{ msg.subject }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">No support inquiries received yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

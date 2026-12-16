@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Medicine Information – Care Connect AI{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="hero-pill mb-2"><i class="bi bi-capsule-pill"></i> Medication Reference</span>
+            <h2 class="fw-bold">Medicine Information Lookup</h2>
+            <p class="text-muted">Search common medicines to learn about general uses, precautions, and possible side effects.</p>
+        </div>
+
+        <div class="alert alert-danger border-0 rounded-4 p-3 mb-4 shadow-sm">
+            <i class="bi bi-shield-exclamation me-2"></i>
+            <strong>Safety Notice:</strong> Care Connect AI does <strong>not</strong> recommend prescription medicines or personal dosages. Always consult a qualified doctor or pharmacist before starting or stopping any medication.
+        </div>
+
+        <form id="medicineSearchForm" method="GET" class="mb-4 mx-auto" style="max-width: 680px;">
+            <div class="input-group input-group-lg shadow-sm">
+                <input type="text" id="medicineSearchInput" name="q" class="form-control" placeholder="Search medicine name, generic name, or use (e.g., Paracetamol, Allergy)..." value="{{ search_query }}">
+                <button type="submit" class="btn btn-cc-primary px-4">
+                    <i class="bi bi-search me-1"></i>Search
+                </button>
+            </div>
+        </form>
+
+        <div id="medicineResults" class="row g-4">
+            {% for med in medicines %}
+            <div class="col-md-6">
+                <div class="cc-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <h5 class="fw-bold mb-0">{{ med.name }}</h5>
+                            <small class="text-muted">Generic: {{ med.generic_name }}</small>
+                        </div>
+                        <span class="badge {% if 'Prescription Only' in med.otc_or_rx %}bg-warning-subtle text-dark{% else %}bg-success-subtle text-success{% endif %}">
+                            {{ med.otc_or_rx }}
+                        </span>
+                    </div>
+                    <span class="badge bg-info-subtle text-primary mb-3">{{ med.category }}</span>
+
+                    <p class="small mb-2"><strong>Uses:</strong> {{ med.uses }}</p>
+                    <p class="small mb-2 text-danger-emphasis"><strong>Precautions:</strong> {{ med.precautions }}</p>
+                    <p class="small mb-0 text-muted"><strong>Possible Side Effects:</strong> {{ med.side_effects }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if not medicines and search_query %}
+            <div id="aiMedicineFallback" class="text-center py-4">
+                <button type="button" id="askAiMedicineBtn" data-query="{{ search_query }}" class="btn btn-cc-green">
+                    <i class="bi bi-stars me-1"></i>Look Up "{{ search_query }}" with Care Connect AI
+                </button>
+                <div id="aiMedicineResultBox" class="mt-4"></div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

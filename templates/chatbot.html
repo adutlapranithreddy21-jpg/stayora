@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}AI Health Chatbot – Care Connect AI{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8 mx-auto">
+                <div class="cc-card p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="feature-icon icon-blue" style="width:44px;height:44px;font-size:1.2rem;">
+                                <i class="bi bi-robot"></i>
+                            </div>
+                            <div>
+                                <h4 class="fw-bold mb-0">Care Connect AI Health Assistant</h4>
+                                <small class="text-muted">General health info, service guidance &amp; emergency alerts</small>
+                            </div>
+                        </div>
+                        <button type="button" id="clearChatBtn" class="btn btn-outline-secondary btn-sm rounded-pill">
+                            <i class="bi bi-trash me-1"></i>Clear Chat
+                        </button>
+                    </div>
+
+                    <div class="alert alert-warning border-0 rounded-3 py-2 px-3 small mb-3">
+                        <i class="bi bi-exclamation-circle me-1"></i>
+                        <strong>Medical Notice:</strong> AI responses are for informational purposes only and are <strong>not a medical diagnosis</strong>. For emergencies, click the red Emergency button above.
+                    </div>
+
+                    <!-- Chat Window -->
+                    <div id="chatWindow" class="chat-window mb-3">
+                        {% if not chat_history %}
+                            <div class="chat-bubble chat-assistant">
+                                Hello! I am <strong>Care Connect AI</strong>. Ask me any general health question, how to prepare for a doctor visit, or which Care Connect service to use. Remember, I provide educational information and not a medical diagnosis.
+                            </div>
+                        {% else %}
+                            {% for item in chat_history %}
+                                <div class="chat-bubble {% if item.role == 'user' %}chat-user{% elif item.is_emergency %}chat-assistant chat-emergency{% else %}chat-assistant{% endif %}">{{ item.message }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <!-- Quick Prompt Chips -->
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <button type="button" class="quick-chip" data-prompt="What are common ways to stay hydrated and recover from a mild cold?">Mild cold &amp; hydration</button>
+                        <button type="button" class="quick-chip" data-prompt="When should I see a doctor for a persistent headache?">Persistent headache</button>
+                        <button type="button" class="quick-chip" data-prompt="How do I book an appointment with a specialist?">Book a specialist</button>
+                        <button type="button" class="quick-chip" data-prompt="What are signs of a medical emergency?">Emergency warning signs</button>
+                    </div>
+
+                    <!-- Input Form -->
+                    <form id="chatForm" class="d-flex gap-2">
+                        <input type="text" id="chatInput" class="form-control form-control-lg" placeholder="Type your health question..." maxlength="1000" required>
+                        <button type="submit" id="chatSendBtn" class="btn btn-cc-primary px-4">
+                            <i class="bi bi-send-fill"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}Patient Dashboard – Care Connect AI{% endblock %}
+
+{% block content %}
+<section class="py-4 py-md-5">
+    <div class="container">
+        <!-- Navy Dashboard Banner -->
+        <div class="cc-navy-card p-4 p-md-5 mb-4 fade-in-up">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <span class="badge rounded-pill px-3 py-1" style="background: rgba(34, 211, 238, 0.18); color: #67e8f9;">
+                            <i class="bi bi-activity me-1"></i>Health Tracking Dashboard
+                        </span>
+                        <span class="badge rounded-pill px-3 py-1 font-monospace" style="background: rgba(255, 255, 255, 0.14); color: #ffffff;">
+                            <i class="bi bi-person-badge me-1 text-info"></i>Patient ID: {{ user.patient_id or ('CC-' ~ user.id) }}
+                        </span>
+                    </div>
+                    <h2 class="fw-bold mb-1">Welcome back, {{ user.full_name }}</h2>
+                    <p class="small opacity-75 mb-0">Manage your patient profile, medical details, doctor appointments, and AI symptom history.</p>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <svg class="ecg-line-svg d-none d-md-block me-2" viewBox="0 0 160 36" aria-hidden="true">
+                        <path class="ecg-path" d="M0,18 L30,18 L40,6 L50,30 L60,12 L70,18 L105,18 L115,4 L125,32 L135,14 L145,18 L160,18"/>
+                    </svg>
+                    <button type="button" class="btn btn-outline-light rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                        <i class="bi bi-pencil-square me-1"></i>Edit Profile
+                    </button>
+                    <a href="{{ url_for('appointments') }}" class="btn btn-cc-cyan rounded-pill px-4">
+                        <i class="bi bi-plus-circle me-1"></i>New Appointment
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modern KPI Stat Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="small text-muted fw-semibold">Confirmed Appointments</div>
+                        <div class="fs-2 fw-bold text-primary">{{ confirmed_count }}</div>
+                    </div>
+                    <div class="feature-icon icon-blue"><i class="bi bi-calendar2-check-fill"></i></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card stat-cyan d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="small text-muted fw-semibold">Symptom Checks Logged</div>
+                        <div class="fs-2 fw-bold text-info">{{ symptom_history|length }}</div>
+                    </div>
+                    <div class="feature-icon icon-cyan"><i class="bi bi-clipboard2-pulse-fill"></i></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card stat-navy d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="small text-muted fw-semibold">Blood Group &amp; Emergency</div>
+                        <div class="fw-bold mt-1 text-dark">
+                            {{ user.blood_group or 'Not Set' }} &bull; {{ user.emergency_contact_phone or 'No Contact' }}
+                        </div>
+                    </div>
+                    <div class="feature-icon icon-navy"><i class="bi bi-heart-pulse-fill"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Column: Profile & Health Tips -->
+            <div class="col-lg-4">
+                <div class="cc-card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-person-vcard text-primary me-2"></i>Patient Profile</h5>
+                        <span class="badge bg-info-subtle text-primary font-monospace">{{ user.patient_id or ('CC-' ~ user.id) }}</span>
+                    </div>
+                    <ul class="list-unstyled small d-grid gap-2 mb-0">
+                        <li><strong>Full Name:</strong> {{ user.full_name }}</li>
+                        <li><strong>Email:</strong> {{ user.email }}</li>
+                        <li><strong>Mobile:</strong> {{ user.phone or 'Not provided' }}</li>
+                        <li><strong>Date of Birth:</strong> {{ user.date_of_birth or 'Not provided' }}</li>
+                        <li><strong>Gender:</strong> {{ user.gender or 'Not provided' }}</li>
+                        <li><strong>Blood Group:</strong> {{ user.blood_group or 'Not provided' }}</li>
+                        <li><strong>Emergency Contact:</strong> {{ user.emergency_contact_name or 'Not set' }} ({{ user.emergency_contact_phone or '-' }})</li>
+                        <li><strong>Address:</strong> {{ user.address or 'Not provided' }}</li>
+                        <li><strong>Medical History:</strong> {{ user.medical_history or 'None reported' }}</li>
+                        <li><strong>Allergies:</strong> {{ user.allergies or 'None reported' }}</li>
+                    </ul>
+                </div>
+
+                <div class="cc-card p-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-lightbulb text-info me-2"></i>Expert Advice &amp; Tips</h5>
+                    <div class="d-grid gap-3">
+                        {% for tip in health_tips %}
+                        <div class="p-3 bg-light rounded-4 border">
+                            <div class="fw-semibold text-primary small"><i class="bi {{ tip.icon }} me-1"></i>{{ tip.title }}</div>
+                            <div class="small text-muted mt-1">{{ tip.detail }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Appointments & Symptom History -->
+            <div class="col-lg-8">
+                <div class="cc-card p-4 mb-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-calendar2-week text-primary me-2"></i>Appointment History</h5>
+                    {% if appointments %}
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Doctor</th>
+                                    <th>Date &amp; Time</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appt in appointments %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">{{ appt.doctor_name }}</div>
+                                        <small class="text-muted">{{ appt.specialty }}</small>
+                                    </td>
+                                    <td class="small">{{ appt.appointment_date }}<br>{{ appt.appointment_time }}</td>
+                                    <td class="small">{{ appt.reason }}</td>
+                                    <td>
+                                        <span class="badge {% if appt.status == 'Confirmed' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                                            {{ appt.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if appt.status == 'Confirmed' %}
+                                        <form method="POST" action="{{ url_for('cancel_appointment', appointment_id=appt.id) }}">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill">Cancel</button>
+                                        </form>
+                                        {% else %}
+                                        <span class="text-muted small">—</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">No appointments yet. <a href="{{ url_for('appointments') }}">Book your first visit</a>.</p>
+                    {% endif %}
+                </div>
+
+                <div class="cc-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-clipboard2-pulse text-info me-2"></i>Previous Symptom-Checker Results</h5>
+                        <a href="{{ url_for('symptom_checker') }}" class="btn btn-sm btn-cc-cyan rounded-pill px-3">New Check</a>
+                    </div>
+                    {% if symptom_history %}
+                    <div class="d-grid gap-3">
+                        {% for item in symptom_history %}
+                        <div class="p-3 bg-light rounded-4 border">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="badge {% if item.urgency_level in ['Emergency', 'Urgent'] %}bg-danger{% elif item.urgency_level == 'Prompt Care' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %}">
+                                    {{ item.urgency_level }}
+                                </span>
+                                <small class="text-muted">{{ item.created_at }}</small>
+                            </div>
+                            <p class="small mb-1"><strong>Symptoms:</strong> {{ item.symptoms_text }}</p>
+                            <p class="small mb-0 text-primary"><strong>Recommended Specialty:</strong> {{ item.recommended_specialty }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">No symptom checks recorded yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Update Patient Profile ({{ user.patient_id or ('CC-' ~ user.id) }})</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('update_profile') }}">
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">First Name *</label>
+                            <input type="text" name="first_name" class="form-control" value="{{ user.first_name or (user.full_name.split()[0] if user.full_name else '') }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Last Name *</label>
+                            <input type="text" name="last_name" class="form-control" value="{{ user.last_name or (user.full_name.split()[1:]|join(' ') if user.full_name else '') }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Mobile Number</label>
+                            <input type="text" name="phone" class="form-control" value="{{ user.phone }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Date of Birth</label>
+                            <input type="date" name="date_of_birth" class="form-control" value="{{ user.date_of_birth }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Gender</label>
+                            <input type="text" name="gender" class="form-control" value="{{ user.gender }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Blood Group</label>
+                            <input type="text" name="blood_group" class="form-control" placeholder="e.g., O+" value="{{ user.blood_group }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Emergency Contact Name</label>
+                            <input type="text" name="emergency_contact_name" class="form-control" value="{{ user.emergency_contact_name }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small">Emergency Contact Phone</label>
+                            <input type="text" name="emergency_contact_phone" class="form-control" value="{{ user.emergency_contact_phone }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Full Address</label>
+                            <input type="text" name="address" class="form-control" value="{{ user.address }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Medical History</label>
+                            <textarea name="medical_history" class="form-control" rows="2">{{ user.medical_history }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Allergies</label>
+                            <textarea name="allergies" class="form-control" rows="2">{{ user.allergies }}</textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-cc-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
